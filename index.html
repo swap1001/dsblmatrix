@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dynamic Matrix with Input Headers</title>
+<style>
+  table {
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  th, td {
+    border: 1px solid #555;
+    padding: 8px 12px;
+    text-align: center;
+    position: relative;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #ddd;
+  }
+  th[contenteditable="true"],
+  td[contenteditable="true"] {
+    background-color: #f9f9f9;
+    cursor: text;
+  }
+  
+  /* Diagonal split for top-left cell */
+  .diagonal-header {
+    width: 120px;
+    height: 60px;
+    padding: 0;
+    overflow: visible;
+  }
+  .diagonal-header::before {
+    background: transparent;
+  }
+  .diagonal-header .left-text {
+    position: absolute;
+    top: 38px;
+    left: 5px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #333;
+    z-index: 2;
+  }
+  .diagonal-header .right-text {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-weight: bold;
+    font-size: 14px;
+    color: #333;
+    z-index: 2;
+  }
+  
+  button {
+    margin: 5px 8px 5px 0;
+  }
+  
+  label {
+    font-weight: bold;
+    margin-right: 5px;
+  }
+  input {
+    width: 150px;
+    padding: 4px 6px;
+    margin-right: 10px;
+  }
+/* Centered, bigger Update Matrix button */
+  .update-container {
+    text-align: center;
+    margin: 15px 0;
+  }
+  .update-container button {
+    font-size: 18px;
+    padding: 10px 25px;
+    background-color: #4CAF50; /* green */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .update-container button:hover {
+    background-color: #45a049;
+  }
+</style>
+</head>
+<body>
+
+<div>
+  <label for="implantLengths">Add Implant lengths in mm (comma separated):</label>
+  <input type="text" id="implantLengths" value="7,8,9.." />
+</div>
+<div>
+  <label for="drillLengths">Add Drill lengths in mm (comma separated):</label>
+  <input type="text" id="drillLengths" value="17,18,19.." />
+</div>
+<div class="update-container">
+<button onclick="updateMatrix()">Update Matrix</button>
+</div>
+
+<table id="matrixTable">
+  <thead>
+    <tr>
+      <th class="diagonal-header" contenteditable="false">
+        <span class="left-text">Implant length ↓</span>
+        <span class="right-text">Drill length →</span>
+      </th>
+      <!-- Drill lengths headers will go here -->
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Implant length rows will go here -->
+  </tbody>
+</table>
+
+<script>
+const table = document.getElementById("matrixTable");
+
+function updateMatrix() {
+  const implantInput = document.getElementById("implantLengths").value;
+  const drillInput = document.getElementById("drillLengths").value;
+
+  // Parse inputs, remove spaces, filter empty
+  const implantLengths = implantInput.split(',').map(x => x.trim()).filter(x => x !== '');
+  const drillLengths = drillInput.split(',').map(x => x.trim()).filter(x => x !== '');
+
+  // Clear existing headers (except diagonal)
+  const theadRow = table.tHead.rows[0];
+  while (theadRow.cells.length > 1) {
+    theadRow.deleteCell(1);
+  }
+
+  // Add drill length headers
+  for (let i = 0; i < drillLengths.length; i++) {
+    const th = document.createElement('th');
+    th.contentEditable = "true";
+    th.textContent = drillLengths[i];
+    theadRow.appendChild(th);
+  }
+
+  // Clear tbody
+  const tbody = table.tBodies[0];
+  tbody.innerHTML = '';
+
+  // Add rows with implant length headers and empty editable cells
+  for (let i = 0; i < implantLengths.length; i++) {
+    const tr = document.createElement('tr');
+
+    const rowHeader = document.createElement('th');
+    rowHeader.contentEditable = "true";
+    rowHeader.textContent = implantLengths[i];
+    tr.appendChild(rowHeader);
+
+    for (let j = 0; j < drillLengths.length; j++) {
+      const td = document.createElement('td');
+      td.contentEditable = "true";
+      td.textContent = '';
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+// Initialize table on page load with default values
+window.onload = () => {
+  updateMatrix();
+};
+</script>
+
+</body>
+</html>
